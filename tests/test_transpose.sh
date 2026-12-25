@@ -131,7 +131,8 @@ stdout=$(cargo run --quiet -- transpose $F/multiline_cell.nsv 2>/dev/null)
 exit_code=$?
 if [[ "$exit_code" -eq 0 ]] && [[ -n "$stdout" ]]; then
     # Validate the transposed output is valid NSV
-    echo "$stdout" | cargo run --quiet -- validate 2>/dev/null && validate_exit=0 || validate_exit=$?
+    # $(...) strips trailing newlines, put them back
+    printf '%s\n\n' "$stdout" | cargo run --quiet -- validate 2>/dev/null && validate_exit=0 || validate_exit=$?
     if [[ "$validate_exit" -eq 0 ]]; then
         echo "PASS: multiline cell transposed is valid NSV"
         PASS=$((PASS + 1))

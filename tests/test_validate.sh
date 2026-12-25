@@ -66,7 +66,7 @@ F=tests/fixtures
 
 # ── Exit codes ──
 
-run_test "clean file"            0 $F/lf.nsv
+run_test "clean file"            0 $F/table.nsv
 run_test "empty file"            0 $F/empty.nsv
 run_test "warnings exit 1"       1 $F/unknown_escape.nsv       --- "unknown escape"
 run_test "bare CR exits 1"       1 $F/bare_cr.nsv              --- "bare CR"
@@ -94,6 +94,10 @@ run_test "dangling backslash" 1 $F/dangling_backslash.nsv \
     --- "dangling backslash"
 run_test "missing terminal newline" 1 $F/no_terminal_lf.nsv \
     --- "missing terminal newline"
+run_test "last row not terminated" 1 $F/lf.nsv \
+    --- "last row is not terminated" "line 4, byte 18"
+run_test "last row not terminated, with BOM and CRLF" 1 $F/bom_crlf.nsv \
+    --- "last row is not terminated" "line 3, byte 17"
 
 # ── Byte offset: plain LF, no BOM ──
 # "hello\t" = h(0) e(1) l(2) l(3) o(4) \(5) t(6)
@@ -142,7 +146,7 @@ run_test "table check with warnings" 1 $F/not_a_table_with_warning.nsv --table \
 
 # ── stdin ──
 
-cargo run --quiet -- validate < $F/lf.nsv 2>$TMPDIR/stderr && exit_code=0 || exit_code=$?
+cargo run --quiet -- validate < $F/table.nsv 2>$TMPDIR/stderr && exit_code=0 || exit_code=$?
 if [[ "$exit_code" -eq 0 ]]; then
     echo "PASS: stdin"
     PASS=$((PASS + 1))

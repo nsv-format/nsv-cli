@@ -329,6 +329,13 @@ fn validate(file: Option<String>, table: bool) -> i32 {
         exit_code = 1;
     }
 
+    // check() only reports a cell missing its LF, not a row missing its empty line
+    if clean.ends_with(b"\n") && clean != b"\n" && !clean.ends_with(b"\n\n") {
+        let line = clean.iter().filter(|&&b| b == b'\n').count() + 1;
+        eprintln!("warning: last row is not terminated (line {}, byte {})", line, raw.len());
+        exit_code = 1;
+    }
+
     // Table check
     if table {
         let rows = nsv::decode_bytes(&clean);
