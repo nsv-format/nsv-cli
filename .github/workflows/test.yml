@@ -9,3 +9,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: ./tests/test_sanitize.sh
+      - run: ./tests/test_validate.sh
+      - run: ./tests/test_stats.sh
+      - run: ./tests/test_transpose.sh
+      - run: ./tests/test_lift_unlift.sh
