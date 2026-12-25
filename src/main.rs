@@ -322,8 +322,11 @@ fn validate(file: Option<String>, table: bool) -> i32 {
             nsv::WarningKind::DanglingBackslash => {
                 eprintln!("warning: dangling backslash ({})", location);
             }
-            nsv::WarningKind::NoTerminalLf => {
-                eprintln!("warning: missing terminal newline ({})", location);
+            nsv::WarningKind::IncompleteCell => {
+                eprintln!("warning: incomplete last cell ({})", location);
+            }
+            nsv::WarningKind::IncompleteRow => {
+                eprintln!("warning: incomplete last row ({})", location);
             }
         }
         exit_code = 1;
