@@ -24,8 +24,8 @@ enum Commands {
         file: Option<String>,
     },
 
-    /// Validate NSV data: check encoding, structure, and optionally table-ness
-    Validate {
+    /// Check encoding, structure, and optionally table-ness of NSV data
+    Check {
         /// Input file (reads from stdin if omitted or "-")
         #[arg(value_name = "FILE")]
         file: Option<String>,
@@ -80,8 +80,8 @@ fn main() {
                 std::process::exit(1);
             }
         }
-        Commands::Validate { file, table } => {
-            std::process::exit(validate(file, table));
+        Commands::Check { file, table } => {
+            std::process::exit(check(file, table));
         }
         Commands::Stats { file } => {
             stats(file);
@@ -200,7 +200,7 @@ fn process_line_endings(data: &[u8], start: usize, quiet: bool) -> Result<Vec<u8
 /// Print structural statistics about NSV data, in NSV format.
 ///
 /// Silently sanitizes (strip BOM, normalize CRLF) before parsing.
-/// No warnings or validation — just stats to stdout.
+/// No warnings or checks — just stats to stdout.
 fn stats(file: Option<String>) {
     let raw = read_input(&file);
 
@@ -237,13 +237,13 @@ fn stats(file: Option<String>) {
     print!("{}", nsv::encode(&data));
 }
 
-/// Validate NSV data. Returns the process exit code.
+/// Check NSV data. Returns the process exit code.
 ///
 /// Sanitizes internally (strip BOM, normalize CRLF) so that structural
 /// checks run on clean data and reported positions match what the user
 /// would see after `nsv sanitize`. Corruption is detected from the
 /// length delta and reported as warnings.
-fn validate(file: Option<String>, table: bool) -> i32 {
+fn check(file: Option<String>, table: bool) -> i32 {
     let raw = read_input(&file);
     let mut exit_code = 0;
 
