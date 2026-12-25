@@ -8,8 +8,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: ./tests/test_sanitize.sh
-      - run: ./tests/test_validate.sh
-      - run: ./tests/test_stats.sh
-      - run: ./tests/test_transpose.sh
-      - run: ./tests/test_lift_unlift.sh
+      - run: |
+          rc=0
+          for t in tests/test_*.sh; do
+            echo "::group::$t"
+            "$t" || { rc=1; echo "::error::$t failed"; }
+            echo "::endgroup::"
+          done
+          exit $rc
