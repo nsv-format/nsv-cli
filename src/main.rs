@@ -322,17 +322,13 @@ fn validate(file: Option<String>, table: bool) -> i32 {
             nsv::WarningKind::DanglingBackslash => {
                 eprintln!("warning: dangling backslash ({})", location);
             }
-            nsv::WarningKind::NoTerminalLf => {
-                eprintln!("warning: missing terminal newline ({})", location);
+            nsv::WarningKind::IncompleteCell => {
+                eprintln!("warning: incomplete last cell ({})", location);
+            }
+            nsv::WarningKind::IncompleteRow => {
+                eprintln!("warning: incomplete last row ({})", location);
             }
         }
-        exit_code = 1;
-    }
-
-    // check() only reports a cell missing its LF, not a row missing its empty line
-    if clean.ends_with(b"\n") && clean != b"\n" && !clean.ends_with(b"\n\n") {
-        let line = clean.iter().filter(|&&b| b == b'\n').count() + 1;
-        eprintln!("warning: last row is not terminated (line {}, byte {})", line, raw.len());
         exit_code = 1;
     }
 

@@ -92,12 +92,12 @@ run_test "unknown escape" 1 $F/unknown_escape.nsv \
     --- "unknown escape sequence"
 run_test "dangling backslash" 1 $F/dangling_backslash.nsv \
     --- "dangling backslash"
-run_test "missing terminal newline" 1 $F/no_terminal_lf.nsv \
-    --- "missing terminal newline"
-run_test "last row not terminated" 1 $F/lf.nsv \
-    --- "last row is not terminated" "line 4, byte 18"
-run_test "last row not terminated, with BOM and CRLF" 1 $F/bom_crlf.nsv \
-    --- "last row is not terminated" "line 3, byte 17"
+run_test "incomplete cell" 1 $F/no_terminal_lf.nsv \
+    --- "incomplete last cell" "incomplete last row"
+run_test "incomplete row" 1 $F/lf.nsv \
+    --- "incomplete last row" "line 4, byte 18"
+run_test "incomplete row with BOM and CRLF" 1 $F/bom_crlf.nsv \
+    --- "incomplete last row" "line 3, byte 17"
 
 # ── Byte offset: plain LF, no BOM ──
 # "hello\t" = h(0) e(1) l(2) l(3) o(4) \(5) t(6)
