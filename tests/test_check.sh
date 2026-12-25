@@ -10,7 +10,7 @@ PASS=0
 FAIL=0
 
 # run_test NAME EXIT_CODE FILE [EXTRA_ARGS...] --- [STDERR_PATTERN...]
-#   Everything before --- is passed to validate, everything after is matched against stderr.
+#   Everything before --- is passed to check, everything after is matched against stderr.
 #   If no --- is present, no stderr patterns are checked.
 run_test() {
     local name="$1"
@@ -32,7 +32,7 @@ run_test() {
     done
 
     local stderr exit_code
-    cargo run --quiet -- validate "${args[@]}" "$file" 2>$TMPDIR/stderr && exit_code=0 || exit_code=$?
+    cargo run --quiet -- check "${args[@]}" "$file" 2>$TMPDIR/stderr && exit_code=0 || exit_code=$?
     stderr=$(cat $TMPDIR/stderr)
     rm -f $TMPDIR/stderr
 
@@ -59,7 +59,7 @@ run_test() {
     fi
 }
 
-echo "Running validate tests..."
+echo "Running check tests..."
 echo
 
 F=tests/fixtures
@@ -146,7 +146,7 @@ run_test "table check with warnings" 1 $F/not_a_table_with_warning.nsv --table \
 
 # ── stdin ──
 
-cargo run --quiet -- validate < $F/table.nsv 2>$TMPDIR/stderr && exit_code=0 || exit_code=$?
+cargo run --quiet -- check < $F/table.nsv 2>$TMPDIR/stderr && exit_code=0 || exit_code=$?
 if [[ "$exit_code" -eq 0 ]]; then
     echo "PASS: stdin"
     PASS=$((PASS + 1))

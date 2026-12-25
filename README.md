@@ -34,16 +34,16 @@ The `sanitize` command:
 - Errors on bare CR or mixed line endings
 - NSV-agnostic, can be used on any text file
 
-### Validate
+### Check
 
 Check encoding and structural correctness.
 
 ```sh
-nsv validate data.nsv
-nsv validate --table data.nsv
+nsv check data.nsv
+nsv check --table data.nsv
 ```
 
-The `validate` command:
+The `check` command:
 - Checks for [rejected strings](https://github.com/nsv-format/nsv/blob/master/README.md#handling-rejected-strings): dangling backslashes, unknown escape sequences, missing termination
 - Reports byte offsets and UTF-8-aware character columns for each issue (rely on byte offsets if you're not using UTF-8)
 - with `--table`, checks that all rows have equal length
