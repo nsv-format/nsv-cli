@@ -47,6 +47,11 @@ run_test() {
     fi
 }
 
+# stats_nsv ROWS CELLS MIN_ARITY MAX_ARITY IS_TABLE MAX_CELL_BYTES
+stats_nsv() {
+    printf '%s\n%s\n\n' rows "$1" cells "$2" min_arity "$3" max_arity "$4" is_table "$5" max_cell_bytes "$6"
+}
+
 echo "Running stats tests..."
 echo
 
@@ -54,103 +59,44 @@ F=tests/fixtures
 
 # ── Empty input ──
 
-run_test "empty file" $F/empty.nsv \
-"rows: 0
-cells: 0
-min_arity: 0
-max_arity: 0
-is_table: true
-max_cell_bytes: 0"
+run_test "empty file" $F/empty.nsv "$(stats_nsv 0 0 0 0 true 0)"
 
 # ── 3×4 table ──
 
-run_test "3x4 table" $F/table_3x4.nsv \
-"rows: 3
-cells: 12
-min_arity: 4
-max_arity: 4
-is_table: true
-max_cell_bytes: 1"
+run_test "3x4 table" $F/table_3x4.nsv "$(stats_nsv 3 12 4 4 true 1)"
 
 # ── 2×2 table ──
 
-run_test "2x2 table" $F/table.nsv \
-"rows: 2
-cells: 4
-min_arity: 2
-max_arity: 2
-is_table: true
-max_cell_bytes: 1"
+run_test "2x2 table" $F/table.nsv "$(stats_nsv 2 4 2 2 true 1)"
 
 # ── Ragged data ──
 
-run_test "ragged data" $F/ragged.nsv \
-"rows: 3
-cells: 6
-min_arity: 1
-max_arity: 3
-is_table: false
-max_cell_bytes: 1"
+run_test "ragged data" $F/ragged.nsv "$(stats_nsv 3 6 1 3 false 1)"
 
 # ── Multiline cell (unescaped content) ──
 
-run_test "multiline cell" $F/multiline_cell.nsv \
-"rows: 1
-cells: 2
-min_arity: 2
-max_arity: 2
-is_table: true
-max_cell_bytes: 84"
+run_test "multiline cell" $F/multiline_cell.nsv "$(stats_nsv 1 2 2 2 true 84)"
 
 # ── BOM is silently stripped ──
 
-run_test "BOM file (silent)" $F/bom_lf.nsv \
-"rows: 1
-cells: 2
-min_arity: 2
-max_arity: 2
-is_table: true
-max_cell_bytes: 5"
+run_test "BOM file (silent)" $F/bom_lf.nsv "$(stats_nsv 1 2 2 2 true 5)"
 
 # ── CRLF is silently normalized ──
 
-run_test "CRLF file (silent)" $F/crlf.nsv \
-"rows: 1
-cells: 3
-min_arity: 3
-max_arity: 3
-is_table: true
-max_cell_bytes: 5"
+run_test "CRLF file (silent)" $F/crlf.nsv "$(stats_nsv 1 3 3 3 true 5)"
 
 # ── BOM + CRLF combined ──
 
-run_test "BOM+CRLF file (silent)" $F/bom_crlf.nsv \
-"rows: 1
-cells: 2
-min_arity: 2
-max_arity: 2
-is_table: true
-max_cell_bytes: 5"
+run_test "BOM+CRLF file (silent)" $F/bom_crlf.nsv "$(stats_nsv 1 2 2 2 true 5)"
 
 # ── Not a table ──
 
-run_test "not a table" $F/not_a_table.nsv \
-"rows: 2
-cells: 3
-min_arity: 1
-max_arity: 2
-is_table: false
-max_cell_bytes: 1"
+run_test "not a table" $F/not_a_table.nsv "$(stats_nsv 2 3 1 2 false 1)"
 
 # ── stdin ──
 
 stdout=$(printf 'x\ny\n\nz\nw\n\n' | cargo run --quiet -- stats 2>/dev/null)
-expected="rows: 2
-cells: 4
-min_arity: 2
-max_arity: 2
-is_table: true
-max_cell_bytes: 1"
+expected="$(stats_nsv 2 4 2 2 true 1)"
 if [[ "$stdout" == "$expected" ]]; then
     echo "PASS: stdin"
     PASS=$((PASS + 1))
@@ -163,12 +109,7 @@ fi
 # ── stdin with dash ──
 
 stdout=$(printf 'a\n\nb\nc\n\n' | cargo run --quiet -- stats - 2>/dev/null)
-expected="rows: 2
-cells: 3
-min_arity: 1
-max_arity: 2
-is_table: false
-max_cell_bytes: 1"
+expected="$(stats_nsv 2 3 1 2 false 1)"
 if [[ "$stdout" == "$expected" ]]; then
     echo "PASS: stdin with dash"
     PASS=$((PASS + 1))
