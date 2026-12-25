@@ -73,6 +73,7 @@ fn main() {
         Commands::Version => {
             println!("nsv-cli {}", env!("CARGO_PKG_VERSION"));
             println!("nsv     {}", nsv::VERSION);
+            println!("\nTo update, run `cargo install nsv-cli`");
         }
         Commands::Sanitize { file } => {
             if let Err(e) = sanitize(file) {
