@@ -3,16 +3,24 @@ name: Test
 on: push
 
 jobs:
-  test:
+  list:
     runs-on: ubuntu-latest
+    outputs:
+      suites: ${{ steps.list.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "suites=$(ls tests/test_*.sh | jq -Rnc '[inputs]')" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: list
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.list.outputs.suites) }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - run: |
-          rc=0
-          for t in tests/test_*.sh; do
-            echo "::group::$t"
-            "$t" || { rc=1; echo "::error::$t failed"; }
-            echo "::endgroup::"
-          done
-          exit $rc
+      - run: ${{ matrix.suite }}
