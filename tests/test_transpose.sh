@@ -83,6 +83,19 @@ else
     FAIL=$((FAIL + 1))
 fi
 
+# ── Empty rows count as rows ──
+
+printf 'a\nb\n\n\nc\nd\n\n' | cargo run --quiet -- transpose >/dev/null 2>$TMPDIR/stderr && exit_code=0 || exit_code=$?
+stderr=$(cat $TMPDIR/stderr)
+rm -f $TMPDIR/stderr
+if [[ "$exit_code" -eq 1 ]] && [[ "$stderr" == *"not a table"* ]]; then
+    echo "PASS: empty row among non-empty rejected"
+    PASS=$((PASS + 1))
+else
+    echo "FAIL: empty row among non-empty rejected - exit=$exit_code stderr=$stderr"
+    FAIL=$((FAIL + 1))
+fi
+
 # ── Single row → single column ──
 # Input: one row with 3 cells [x,y,z]
 

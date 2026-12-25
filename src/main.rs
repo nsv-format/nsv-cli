@@ -362,27 +362,26 @@ fn validate(file: Option<String>, table: bool) -> i32 {
 /// Errors on ragged data.
 fn transpose(file: Option<String>) -> Result<(), String> {
     let raw = read_input(&file);
+    if raw.is_empty() {
+        return Ok(());
+    }
 
     // Split into raw lines (already-escaped cell bytes).
-    // Group by blank lines into rows of raw cell slices.
+    // Every empty line completes a row, even if that row is empty.
     let mut rows: Vec<Vec<&[u8]>> = Vec::new();
     let mut current_row: Vec<&[u8]> = Vec::new();
-    for line in raw.split(|&b| b == b'\n') {
+    // Trim trailing LF — it's a terminator, not a separator creating an empty line
+    let body = if raw.ends_with(b"\n") { &raw[..raw.len() - 1] } else { &raw[..] };
+    for line in body.split(|&b| b == b'\n') {
         if line.is_empty() {
-            if !current_row.is_empty() {
-                rows.push(current_row);
-                current_row = Vec::new();
-            }
+            rows.push(current_row);
+            current_row = Vec::new();
         } else {
             current_row.push(line);
         }
     }
     if !current_row.is_empty() {
         rows.push(current_row);
-    }
-
-    if rows.is_empty() {
-        return Ok(());
     }
 
     let arity = rows[0].len();
